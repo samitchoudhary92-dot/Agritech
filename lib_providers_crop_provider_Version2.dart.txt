@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive/hive.dart';
+import '../models/crop.dart';
+
+final cropListProvider =
+    StateNotifierProvider<CropListNotifier, List<Crop>>((ref) {
+  return CropListNotifier()..loadCrops();
+});
+
+class CropListNotifier extends StateNotifier<List<Crop>> {
+  CropListNotifier() : super([]);
+
+  late Box _box;
+
+  Future<void> loadCrops() async {
+    _box = Hive.box('crops');
+    final loaded = _box.keys.map((key) {
+      final raw = _box.get(key);
+      if (raw is Map) {
+        return Crop.fromJson(Map<String, dynamic>.from(raw));
+      }
+      return null;
+    }).whereType<Crop>().toList();
+    // sort newest first
+    loaded.sort((a, b) => b.plantedOn.compareTo(a.plantedOn));
+    state = loaded;
+  }
+
+  Future<void> addCrop(Crop crop) async {
+    await _box.put(crop.id, crop.toJson());
+    state = [crop, ...state];
+  }
+
+  Future<void> deleteCrop(String id) async {
+    await _box.delete(id);
+    state = state.where((c) => c.id != id).toList();
+  }
+}

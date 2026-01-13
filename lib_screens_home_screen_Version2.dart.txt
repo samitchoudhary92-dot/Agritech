@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import '../providers/crop_provider.dart';
+import 'add_crop_screen.dart';
+import '../widgets/crop_card.dart';
+
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final crops = ref.watch(cropListProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Crops'),
+        centerTitle: true,
+      ),
+      body: crops.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.agriculture, size: 64, color: Colors.green),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'No crops yet',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Tap + to add your first crop and track planting/harvest dates.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => const AddCropScreen()));
+                      },
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add crop'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(12),
+              itemBuilder: (context, index) {
+                final crop = crops[index];
+                return Dismissible(
+                  key: ValueKey(crop.id),
+                  background: Container(
+                    color: Colors.redAccent,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  direction: DismissDirection.endToStart,
+                  onDismissed: (_) {
+                    ref.read(cropListProvider.notifier).deleteCrop(crop.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('${crop.name} deleted')));
+                  },
+                  child: CropCard(crop: crop),
+                );
+              },
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemCount: crops.length,
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const AddCropScreen()));
+        },
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}

@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import '../models/crop.dart';
+import '../providers/crop_provider.dart';
+
+class AddCropScreen extends ConsumerStatefulWidget {
+  const AddCropScreen({super.key});
+
+  @override
+  ConsumerState<AddCropScreen> createState() => _AddCropScreenState();
+}
+
+class _AddCropScreenState extends ConsumerState<AddCropScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _varietyCtrl = TextEditingController();
+  DateTime? _plantedOn;
+  DateTime? _expectedHarvest;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _varietyCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate(BuildContext context, DateTime? initial,
+      ValueChanged<DateTime> onPicked) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial ?? now,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (picked != null) onPicked(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final formatter = DateFormat.yMMMd();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add Crop')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Crop name'),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Enter a crop name'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _varietyCtrl,
+                decoration: const InputDecoration(labelText: 'Variety (optional)'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _plantedOn == null
+                          ? 'Planted on: not selected'
+                          : 'Planted on: ${formatter.format(_plantedOn!)}',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _pickDate(context, _plantedOn, (d) {
+                        setState(() => _plantedOn = d);
+                      });
+                    },
+                    child: const Text('Select'),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _expectedHarvest == null
+                          ? 'Expected harvest: not set'
+                          : 'Expected harvest: ${formatter.format(_expectedHarvest!)}',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _pickDate(context, _expectedHarvest, (d) {
+                        setState(() => _expectedHarvest = d);
+                      });
+                    },
+                    child: const Text('Select'),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (_formKey.currentState?.validate() ?? false) {
+                      final id = DateTime.now().millisecondsSinceEpoch.toString();
+                      final crop = Crop(
+                        id: id,
+                        name: _nameCtrl.text.trim(),
+                        variety: _varietyCtrl.text.trim(),
+                        plantedOn: _plantedOn ?? DateTime.now(),
+                        expectedHarvest: _expectedHarvest,
+                      );
+                      ref.read(cropListProvider.notifier).addCrop(crop);
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: const Text('Save crop'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

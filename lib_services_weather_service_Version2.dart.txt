@@ -1,0 +1,19 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+/// Simple placeholder weather service. Provide your OpenWeatherMap API key
+/// and call fetchCurrentWeather(lat, lon).
+class WeatherService {
+  final String apiKey;
+  WeatherService(this.apiKey);
+
+  Future<Map<String, dynamic>?> fetchCurrentWeather(double lat, double lon) async {
+    final url =
+        'https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$lon&units=metric&appid=$apiKey';
+    final r = await http.get(Uri.parse(url));
+    if (r.statusCode == 200) {
+      return jsonDecode(r.body) as Map<String, dynamic>;
+    }
+    return null;
+  }
+}

@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../models/crop.dart';
+
+class CropCard extends StatelessWidget {
+  final Crop crop;
+  const CropCard({super.key, required this.crop});
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = DateFormat.yMMMd();
+    final planted = fmt.format(crop.plantedOn);
+    final harvest = crop.expectedHarvest != null ? fmt.format(crop.expectedHarvest!) : '—';
+    return Card(
+      elevation: 2,
+      child: ListTile(
+        leading: const Icon(Icons.grass, color: Colors.green),
+        title: Text(crop.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text('${crop.variety.isEmpty ? 'Variety: —' : 'Variety: ${crop.variety}'}\nPlanted: $planted\nHarvest: $harvest'),
+        isThreeLine: true,
+      ),
+    );
+  }
+}

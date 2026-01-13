@@ -1,0 +1,55 @@
+import 'package:flutter/foundation.dart';
+
+class Crop {
+  final String id;
+  final String name;
+  final String variety;
+  final DateTime plantedOn;
+  final DateTime? expectedHarvest;
+
+  Crop({
+    required this.id,
+    required this.name,
+    required this.variety,
+    required this.plantedOn,
+    this.expectedHarvest,
+  });
+
+  Crop copyWith({
+    String? id,
+    String? name,
+    String? variety,
+    DateTime? plantedOn,
+    DateTime? expectedHarvest,
+  }) {
+    return Crop(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      variety: variety ?? this.variety,
+      plantedOn: plantedOn ?? this.plantedOn,
+      expectedHarvest: expectedHarvest ?? this.expectedHarvest,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'variety': variety,
+        'plantedOn': plantedOn.toIso8601String(),
+        'expectedHarvest': expectedHarvest?.toIso8601String(),
+      };
+
+  factory Crop.fromJson(Map<String, dynamic> json) => Crop(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        variety: json['variety'] as String,
+        plantedOn: DateTime.parse(json['plantedOn'] as String),
+        expectedHarvest: json['expectedHarvest'] != null
+            ? DateTime.parse(json['expectedHarvest'] as String)
+            : null,
+      );
+
+  @override
+  String toString() =>
+      'Crop(id: $id, name: $name, variety: $variety, plantedOn: $plantedOn)';
+}
